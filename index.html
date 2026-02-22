@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Cucina Pro"/>
+<meta name="theme-color" content="#0A1628"/>
+<title>Cucina Pro — Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;-webkit-text-size-adjust:100%}
+body{
+  min-height:100%;
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  background:#0A1628;
+  color:#fff;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-touch-callout:none;
+  overscroll-behavior:none;
+  overflow-x:hidden;
+}
+
+/* ── SFONDO ANIMATO ── */
+.bg{
+  position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 20% 20%, rgba(220,38,38,.18) 0%, transparent 60%),
+             radial-gradient(ellipse 60% 80% at 80% 80%, rgba(184,150,12,.12) 0%, transparent 60%),
+             radial-gradient(ellipse 100% 100% at 50% 50%, #0A1628 40%, #0d1f3c 100%);
+}
+.bg-grid{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 100% 100% at 50% 0%, black 30%, transparent 80%);
+  -webkit-mask-image:radial-gradient(ellipse 100% 100% at 50% 0%, black 30%, transparent 80%);
+}
+
+/* ── PARTICELLE FLOTTANTI ── */
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.particle{
+  position:absolute;border-radius:50%;
+  animation:float linear infinite;
+  opacity:0;
+}
+@keyframes float{
+  0%{transform:translateY(100vh) scale(0);opacity:0}
+  10%{opacity:1}
+  90%{opacity:.4}
+  100%{transform:translateY(-20px) scale(1);opacity:0}
+}
+
+/* ── LAYOUT ── */
+#app{
+  position:relative;z-index:1;
+  min-height:100dvh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:env(safe-area-inset-top,24px) 20px calc(env(safe-area-inset-bottom,0px) + 32px);
+  gap:0;
+}
+
+/* ── HEADER ── */
+.header{text-align:center;margin-bottom:48px;animation:fadeUp .7s ease both;}
+.logo-wrap{
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:12px;margin-bottom:20px;
+}
+.logo-icon{
+  width:56px;height:56px;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);
+  animation:pulse 3s ease infinite;
+}
+.logo-icon.ice{background:linear-gradient(135deg,#B91C1C,#DC2626,#EF4444);}
+.logo-icon.mep{background:#fff;color:#0A1628;font-size:22px;font-weight:900;}
+.plus{font-size:22px;font-weight:300;color:rgba(255,255,255,.3);}
+.title{
+  font-size:clamp(26px,6vw,38px);
+  font-weight:900;letter-spacing:-.5px;
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,.7) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  margin-bottom:8px;
+}
+.subtitle{font-size:13px;color:rgba(255,255,255,.4);font-weight:500;letter-spacing:.5px;text-transform:uppercase;}
+
+/* ── CARDS ── */
+.cards{
+  display:flex;flex-direction:column;gap:14px;
+  width:100%;max-width:420px;
+  animation:fadeUp .7s ease .15s both;
+}
+.app-card{
+  display:block;text-decoration:none;
+  border-radius:22px;overflow:hidden;
+  position:relative;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s ease;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  cursor:pointer;
+}
+.app-card:active{transform:scale(.97);}
+.app-card:hover{transform:translateY(-3px);}
+
+/* Card Congelatore */
+.card-frigo{
+  background:linear-gradient(145deg,#1a0a0a,#2d0808);
+  border:1px solid rgba(220,38,38,.25);
+  box-shadow:0 8px 40px rgba(220,38,38,.20), 0 2px 8px rgba(0,0,0,.4);
+}
+.card-frigo:hover{box-shadow:0 16px 56px rgba(220,38,38,.30), 0 4px 16px rgba(0,0,0,.5);}
+
+/* Card Mise en Place */
+.card-mep{
+  background:linear-gradient(145deg,#0d1628,#1a2a44);
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 8px 40px rgba(0,0,0,.30), 0 2px 8px rgba(0,0,0,.4);
+}
+.card-mep:hover{box-shadow:0 16px 56px rgba(184,150,12,.15), 0 4px 16px rgba(0,0,0,.5);}
+
+/* Glow overlay hover */
+.app-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  transition:opacity .3s;
+  border-radius:22px;
+}
+.card-frigo::before{background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(220,38,38,.12), transparent);}
+.card-mep::before{background:radial-gradient(ellipse 80% 60% at 50% 0%, rgba(184,150,12,.10), transparent);}
+.app-card:hover::before{opacity:1;}
+
+.card-inner{
+  position:relative;z-index:1;
+  display:flex;align-items:center;gap:18px;
+  padding:22px 20px;
+}
+.card-ico{
+  width:60px;height:60px;flex-shrink:0;
+  border-radius:17px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;
+  box-shadow:0 4px 16px rgba(0,0,0,.3);
+}
+.ico-frigo{background:linear-gradient(135deg,#B91C1C,#DC2626,#EF4444);}
+.ico-mep{background:#fff;color:#0A1628;font-size:20px;font-weight:900;letter-spacing:-.5px;}
+
+.card-text{flex:1;min-width:0;}
+.card-name{
+  font-size:18px;font-weight:800;letter-spacing:-.2px;
+  margin-bottom:4px;
+}
+.card-frigo .card-name{color:#fff;}
+.card-mep .card-name{color:#fff;}
+.card-desc{font-size:12px;color:rgba(255,255,255,.45);font-weight:500;line-height:1.4;}
+
+.card-arrow{
+  width:36px;height:36px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;
+  transition:transform .2s;
+}
+.card-frigo .card-arrow{background:rgba(220,38,38,.15);color:rgba(220,38,38,.8);}
+.card-mep .card-arrow{background:rgba(255,255,255,.07);color:rgba(255,255,255,.5);}
+.app-card:hover .card-arrow{transform:translateX(3px);}
+
+/* Tag pillole */
+.card-tags{
+  display:flex;gap:6px;flex-wrap:wrap;
+  padding:0 20px 18px;
+  position:relative;z-index:1;
+}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:9px;font-weight:800;letter-spacing:.4px;
+  padding:3px 9px;border-radius:99px;
+  text-transform:uppercase;
+}
+.tag-red{background:rgba(220,38,38,.15);color:rgba(220,100,100,.9);border:1px solid rgba(220,38,38,.2);}
+.tag-blue{background:rgba(26,86,219,.15);color:rgba(100,140,255,.9);border:1px solid rgba(26,86,219,.2);}
+.tag-gold{background:rgba(184,150,12,.15);color:rgba(212,168,32,.9);border:1px solid rgba(184,150,12,.2);}
+.tag-green{background:rgba(4,120,87,.15);color:rgba(52,211,153,.9);border:1px solid rgba(4,120,87,.2);}
+
+/* Divider con "sync attivo" */
+.sync-strip{
+  display:flex;align-items:center;gap:10px;
+  padding:0 4px;
+  animation:fadeUp .7s ease .3s both;
+}
+.sync-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);}
+.sync-label{
+  display:flex;align-items:center;gap:6px;
+  font-size:10px;font-weight:700;letter-spacing:.5px;
+  color:rgba(255,255,255,.25);
+  white-space:nowrap;
+  text-transform:uppercase;
+}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:#059669;box-shadow:0 0 6px #059669;animation:blink 2s ease infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Footer */
+.footer{
+  margin-top:40px;
+  text-align:center;
+  font-size:11px;color:rgba(255,255,255,.18);
+  font-weight:500;letter-spacing:.3px;
+  animation:fadeUp .7s ease .45s both;
+}
+
+/* Animazioni */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(20px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 8px 32px rgba(0,0,0,.4)}
+  50%{box-shadow:0 8px 40px rgba(220,38,38,.4)}
+}
+
+/* Responsive tablet */
+@media(min-width:480px){
+  .cards{flex-direction:row;flex-wrap:wrap;max-width:860px;}
+  .app-card{flex:1;min-width:280px;}
+}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-icon ice">❄️</div>
+      <span class="plus">+</span>
+      <div class="logo-icon mep">◆</div>
+    </div>
+    <div class="title">Cucina Pro</div>
+    <div class="subtitle">Seleziona un'applicazione</div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="cards">
+
+    <!-- CONGELATORE -->
+    <a class="app-card card-frigo" href="congelatore.html">
+      <div class="card-inner">
+        <div class="card-ico ico-frigo">❄️</div>
+        <div class="card-text">
+          <div class="card-name">Congelatore Pro</div>
+          <div class="card-desc">Gestione inventario freezer, scadenze, lotti e ordini di reparto</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-red">❄ Inventario</span>
+        <span class="tag tag-blue">📋 Ordini</span>
+        <span class="tag tag-red">⏱ Scadenze</span>
+      </div>
+    </a>
+
+    <!-- MISE EN PLACE -->
+    <a class="app-card card-mep" href="mise-en-place-pro.html">
+      <div class="card-inner">
+        <div class="card-ico ico-mep">◆</div>
+        <div class="card-text">
+          <div class="card-name">Mise en Place Pro</div>
+          <div class="card-desc">Preparazioni, prodotti frigo, piatti e pianificazione cucina</div>
+        </div>
+        <div class="card-arrow">→</div>
+      </div>
+      <div class="card-tags">
+        <span class="tag tag-gold">◆ Preparazioni</span>
+        <span class="tag tag-green">🍽 Piatti</span>
+        <span class="tag tag-green">📦 Prodotti</span>
+      </div>
+    </a>
+
+  </div>
+
+  <!-- SYNC STATUS -->
+  <div class="sync-strip" style="width:100%;max-width:420px;margin-top:20px;">
+    <div class="sync-line"></div>
+    <div class="sync-label">
+      <div class="sync-dot"></div>
+      Firebase Sync attivo
+    </div>
+    <div class="sync-line"></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    gestione-partita-68a15 · Firestore Real-time
+  </div>
+
+</div>
+
+<script>
+// Genera particelle flottanti
+(function(){
+  var container = document.getElementById("particles");
+  var colors = ["rgba(220,38,38,.6)","rgba(184,150,12,.5)","rgba(255,255,255,.3)","rgba(4,120,87,.5)"];
+  for(var i=0; i<18; i++){
+    (function(i){
+      var p = document.createElement("div");
+      p.className = "particle";
+      var size = 2 + Math.random()*4;
+      p.style.cssText = [
+        "width:"+size+"px",
+        "height:"+size+"px",
+        "left:"+(Math.random()*100)+"%",
+        "background:"+colors[Math.floor(Math.random()*colors.length)],
+        "animation-duration:"+(8+Math.random()*16)+"s",
+        "animation-delay:"+(Math.random()*12)+"s",
+      ].join(";");
+      container.appendChild(p);
+    })(i);
+  }
+})();
+
+// Touch feedback sulle card
+document.querySelectorAll(".app-card").forEach(function(card){
+  card.addEventListener("touchstart", function(){
+    card.style.transform = "scale(.97)";
+  }, {passive:true});
+  card.addEventListener("touchend", function(){
+    card.style.transform = "";
+  }, {passive:true});
+});
+</script>
+</body>
+</html>
